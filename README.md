@@ -1,5 +1,7 @@
 # 月魔编码助手（Yuemo Chat）
 
+> **GitHub 开源地址**：[github.com/jiangjingcsu/yuemo-aiagent](https://github.com/jiangjingcsu/yuemo-aiagent) · 欢迎 star / issue / 贡献
+>
 > 基于 Spring AI 自研的 **AI 编码 Agent（AI Coding Agent）** 桌面应用，对标 Claude Code 的对话式编码体验。
 > 前端为 Electron 桌面客户端，后端为 Spring Boot + Spring AI 响应式服务，前后端分离、事件驱动、DDD 六边形架构。
 > 以 [spring-ai](https://github.com/spring-projects/spring-ai) 为底座，参照 [opencode](https://github.com/sst/opencode)、[claude-code](https://github.com/anthropics/claude-code) 等主流实现设计对话模型、事件协议与工具编排。
