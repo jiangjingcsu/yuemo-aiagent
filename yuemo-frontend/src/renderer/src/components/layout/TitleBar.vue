@@ -13,12 +13,16 @@ import { NIcon, NTooltip, useMessage } from 'naive-ui'
 import {
   ChevronBackOutline,
   ChevronForwardOutline,
-  CloseOutline
+  CloseOutline,
+  LogoGithub
 } from '@vicons/ionicons5'
 import { useSettingsStore } from '@renderer/stores/settings'
 
 const APP_VERSION = '0.1.0'
 const APP_NAME = 'Yuemo'
+
+/** 项目 GitHub 主页地址 */
+const PROJECT_REPO_URL = 'https://github.com/jiangjingcsu/yuemo-aiagent'
 
 const settingsStore = useSettingsStore()
 const message = useMessage()
@@ -76,6 +80,16 @@ function handleNavigateBack(): void {
 /** 前进（router.forward），无历史时忽略 */
 function handleNavigateForward(): void {
   router.forward()
+}
+
+/** 用系统默认浏览器打开项目 GitHub 主页（走主进程 shell.openExternal） */
+async function handleOpenProjectRepo(): Promise<void> {
+  try {
+    await window.electronAPI?.openExternalUrl?.(PROJECT_REPO_URL)
+  } catch (e) {
+    console.error('[TitleBar] 打开项目 GitHub 主页失败', e)
+    message.error('打开项目主页失败')
+  }
 }
 
 /** 在系统文件管理器中打开本应用数据存储目录（~/.yuemoagent） */
@@ -149,6 +163,15 @@ async function handleOpenHomeDirectory(): Promise<void> {
 
     <!-- 右侧：状态+版本+窗口控制 -->
     <div class="titlebar-right no-drag">
+      <!-- 打开项目 GitHub 主页：GitHub 标识，点击在系统默认浏览器打开 -->
+      <NTooltip placement="bottom" :delay="400">
+        <template #trigger>
+          <button class="home-btn" @click="handleOpenProjectRepo">
+            <NIcon :size="16"><LogoGithub /></NIcon>
+          </button>
+        </template>
+        项目 GitHub 主页
+      </NTooltip>
       <!-- 打开应用数据目录（~/.yuemoagent）：打开的文件夹内嵌房屋符号 -->
       <NTooltip placement="bottom" :delay="400">
         <template #trigger>
