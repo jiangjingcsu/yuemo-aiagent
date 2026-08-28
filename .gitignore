@@ -1,0 +1,45 @@
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+
+# Node.js / Electron
+node_modules/
+out/
+dist/
+release/
+*.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+debug.log
+logs/
+
+# 生成物
+.trae/skills/agnes-image-flash/output/
+
+# 文档目录（仅本地留存，不提交到远程仓库）
+docs/
+
+# 工具/临时目录
+.qodana/
+.superpowers/
+.tmp_spring-src/
+.trae/specs/
+qodana.yaml
+.playwright-mcp/
+
+graphify-out/
+docs/graphify-report.md
+
+fortest/

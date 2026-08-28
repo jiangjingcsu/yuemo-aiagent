@@ -1,0 +1,18 @@
+appId: com.yuemo.aiagent
+productName: Yuemo AI Agent
+directories:
+  output: release
+  buildResources: resources
+files:
+  - out/**/*
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true

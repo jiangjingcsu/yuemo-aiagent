@@ -1,0 +1,252 @@
+/*
+ * 工具内容通用样式 —— 供所有工具子组件在 ToolShell 的 slot 内使用。
+ *
+ * 设计：通过父级 .tool-compact / .tool-card 区分两种外观，子组件只需用语义化 class
+ * （.ts-section / .ts-pre / .ts-files 等），无需关心 compact 还是卡片模式。
+ *
+ * 非 scoped 全局样式：因 slot 内容属于子组件作用域，scoped 样式无法穿透，
+ * 故集中在此全局文件定义，由 ToolShell.vue 导入一次。
+ */
+
+/* ========== 分区容器 ========== */
+
+.tool-compact .ts-section {
+  font-size: 11px;
+}
+
+.tool-card .ts-section {
+  border-top: 1px solid var(--border-color);
+}
+
+/* ========== 分区头部（可折叠） ========== */
+
+.tool-compact .ts-section-head {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 4px;
+  margin: 0 -4px;
+  cursor: pointer;
+  color: var(--text-quaternary);
+  border-radius: 3px;
+  user-select: none;
+}
+
+.tool-compact .ts-section-head:hover {
+  background: var(--bg-hover);
+}
+
+.tool-card .ts-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-xs) var(--spacing-md);
+  cursor: pointer;
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+  user-select: none;
+}
+
+.tool-card .ts-section-head:hover {
+  background: var(--bg-hover);
+}
+
+/* 不可折叠的分区头：移除指针与 hover */
+.ts-section-head.is-static {
+  cursor: default;
+}
+
+.ts-section-head.is-static:hover {
+  background: transparent;
+}
+
+/* ========== 分区标签 / 折叠箭头 ========== */
+
+.ts-section-label {
+  font-weight: 500;
+}
+
+.ts-section-toggle {
+  color: var(--text-quaternary);
+  transition: transform 0.15s ease;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.ts-section-toggle.is-collapsed {
+  transform: rotate(-90deg);
+}
+
+/* ========== 分区内容区 ========== */
+
+.tool-compact .ts-section-body {
+  /* compact 模式内容直接跟在头部下，无额外 padding */
+}
+
+.tool-card .ts-section-body {
+  padding: var(--spacing-xs) var(--spacing-md) var(--spacing-sm);
+  overflow-x: auto;
+}
+
+/* ========== 文本/输出 pre ========== */
+
+.ts-pre {
+  margin: 2px 0;
+  padding: 4px 6px;
+  background: var(--bg-hover);
+  border-radius: 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-mono, 'Menlo', 'Consolas', monospace);
+  color: var(--text-secondary);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.tool-compact .ts-pre {
+  font-size: 11px;
+  max-height: 200px;
+}
+
+.tool-card .ts-pre {
+  font-size: var(--font-size-xs);
+}
+
+.ts-pre.is-error {
+  color: var(--color-error, #ef4444);
+  background: var(--color-error-bg, rgba(239, 68, 68, 0.06));
+}
+
+/* 代码块（与 ts-pre 类似，语义区分） */
+.ts-code {
+  margin: 2px 0;
+  padding: 4px 6px;
+  background: var(--bg-hover);
+  border-radius: 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-mono, 'Menlo', 'Consolas', monospace);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+/* ========== 文件列表（Grep/Glob 等） ========== */
+
+.ts-files {
+  max-height: 240px;
+  overflow-y: auto;
+  font-family: var(--font-mono, 'Menlo', 'Consolas', monospace);
+  font-size: var(--font-size-xs);
+}
+
+.ts-file {
+  padding: 2px 0;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: break-all;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.ts-file:last-child {
+  border-bottom: none;
+}
+
+/* ========== 截断标记 ========== */
+
+.ts-truncated {
+  font-size: 10px;
+  color: var(--color-warning, #f59e0b);
+  font-style: italic;
+  flex-shrink: 0;
+}
+
+/* ========== 链接按钮（如 Agent 子会话跳转） ========== */
+
+.ts-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover);
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.ts-link:hover {
+  background: var(--color-primary-bg);
+}
+
+/* ========== 搜索结果列表（WebSearch） ========== */
+
+.ts-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.ts-result {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary, transparent);
+}
+
+.ts-result-title {
+  font-weight: 600;
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.ts-result-title:hover {
+  text-decoration: underline;
+}
+
+.ts-result-url {
+  color: var(--text-quaternary);
+  font-size: 11px;
+  font-family: var(--font-mono, 'Menlo', 'Consolas', monospace);
+  word-break: break-all;
+  margin-top: 2px;
+}
+
+.ts-result-snippet {
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+/* ========== 键值元信息（WebFetch/Skill 等摘要） ========== */
+
+.ts-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+}
+
+.ts-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--bg-hover);
+  font-family: var(--font-mono, 'Menlo', 'Consolas', monospace);
+}
+
+.ts-meta-item.is-warn {
+  background: var(--color-warning-bg, rgba(245, 158, 11, 0.1));
+  color: var(--color-warning, #f59e0b);
+}

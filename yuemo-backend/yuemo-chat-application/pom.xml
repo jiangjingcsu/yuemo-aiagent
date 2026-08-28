@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 应用层：用例编排，依赖 domain 层；导入/导出编排需访问 infrastructure 的
+         MemoryRepository 实现（MarkdownMemoryRepository、BusinessConfigHolder） -->
+    <parent>
+        <groupId>com.yuemo.ai</groupId>
+        <artifactId>yuemo-chat</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>yuemo-chat-application</artifactId>
+    <name>yuemo-chat-application</name>
+    <description>应用层：应用服务、命令、结果，依赖 domain 层端口进行用例编排</description>
+
+    <dependencies>
+        <!-- 依赖领域层（使用端口接口） -->
+        <dependency>
+            <groupId>com.yuemo.ai</groupId>
+            <artifactId>yuemo-chat-domain</artifactId>
+        </dependency>
+
+        <!-- 仅依赖 SLF4J 日志门面 -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+
+        <!-- Lombok（编译期注解处理器，用于 @Slf4j 日志） -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Spring Context（轻量级，仅用于 @Configuration 装配应用服务 Bean） -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+
+        <!-- Jakarta Annotation API（@PreDestroy 等生命周期注解，版本由 spring-boot 父 POM 统一管理） -->
+        <dependency>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+        </dependency>
+
+        <!-- Reactor Core（响应式流编排，用于 sendMessage 返回 Flux） -->
+        <dependency>
+            <groupId>io.projectreactor</groupId>
+            <artifactId>reactor-core</artifactId>
+        </dependency>
+
+        <!-- Jackson 3.x（工具调用入参 Map 序列化为 JSON 字符串供 LLM 上下文使用，
+             版本由 spring-boot-starter-parent 统一管理，符合项目"统一 Jackson"规范） -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
+        <!-- 测试依赖：JUnit 5 + AssertJ + Mockito（Spring Boot parent 已管理版本） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+</project>

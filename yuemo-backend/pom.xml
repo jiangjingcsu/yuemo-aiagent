@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 继承 Spring Boot Parent：获得插件版本管理、编译默认值、资源过滤等开箱即用能力 -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.0</version>
+        <relativePath/>
+    </parent>
+
+    <!-- 父项目：统一依赖版本管理，不打包 -->
+    <groupId>com.yuemo.ai</groupId>
+    <artifactId>yuemo-chat</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>yuemo-chat</name>
+    <description>月魔编码助手，基于 Spring AI 的编码助手</description>
+
+    <!-- 子模块 -->
+    <modules>
+        <module>yuemo-chat-domain</module>
+        <module>yuemo-chat-application</module>
+        <module>yuemo-chat-infrastructure</module>
+        <module>yuemo-chat-interface</module>
+        <module>yuemo-chat-starter</module>
+        <!-- 实验室模块：不参与后端运行时执行，独立存在 -->
+        <module>yuemo-chat-laboratory</module>
+    </modules>
+
+    <!-- 版本属性集中管理 -->
+    <properties>
+        <!-- Java 版本：spring-boot-starter-parent 的 maven-compiler-plugin 读取此属性设置 release -->
+        <java.version>21</java.version>
+        <!-- 框架版本：Spring Boot 版本由 parent 继承，此处仅保留 Spring AI 版本用于 BOM import -->
+        <spring-ai.version>2.0.0</spring-ai.version>
+        <!-- 代码格式化插件版本：Spring 官方风格，不可配置，与 Spring 源码风格一致 -->
+        <spring-javaformat.version>0.0.47</spring-javaformat.version>
+        <!-- Spotless 插件版本：仅用于清理未使用 import（import 排序仍由 spring-javaformat 负责） -->
+        <spotless.version>2.44.3</spotless.version>
+        <!-- Apache PDFBox：PDF 文件读取（Read 工具的 pages 参数支持） -->
+        <pdfbox.version>3.0.3</pdfbox.version>
+        <!-- Jsoup：HTML 解析与正文抽取（WebFetch 工具的 HTML→Markdown 转换） -->
+        <jsoup.version>1.18.3</jsoup.version>
+        <!-- OkHttp：HTTP 客户端（WebSearch/WebFetch 工具调用外部 HTTP API） -->
+        <okhttp.version>4.12.0</okhttp.version>
+        <!-- Guava：Striped<Lock> 按文件路径分桶锁（FileOperationLock 用） -->
+        <guava.version>33.4.0-jre</guava.version>
+        <!-- docker-java：沙箱执行（Linux 容器隔离工具运行，transport 用 httpclient5 避免与 okhttp 冲突） -->
+        <docker-java.version>3.5.1</docker-java.version>
+        <!-- MinIO Java SDK：图片上传到自建 MinIO（S3 兼容对象存储，版本统一管理）。
+             使用 8.5.x（依赖 okhttp 4.x，与项目 okhttp 4.12.0 兼容；内部 jackson 走 com.fasterxml 2.x，
+             与项目统一 tools.jackson 3.x 是两套独立库，互不干扰，同 docker-java 模式）。 -->
+        <minio.version>8.5.17</minio.version>
+        <!-- 飞书开放平台官方 Java SDK：真实接入飞书（长连接事件订阅 + 卡片实体流式回复）。
+             SDK 内嵌 okhttp 并 relocate 到 com.lark.oapi.okhttp 包（与项目 com.squareup.okhttp3 互不抢占类名），
+             序列化自带 gson；httpclient 4.x 与 docker-java 的 httpclient5 是两套独立包，均不与项目冲突。 -->
+        <larksuite-oapi.version>2.8.5</larksuite-oapi.version>
+        <!-- java-diff-utils：行级文本 diff（FileChangeDiff 计算文件变更 hunks） -->
+        <java-diff-utils.version>4.17</java-diff-utils.version>
+        <!-- GraalJS（GraalVM Polyglot）：Workflow 工具脚本执行引擎（JVM 内嵌 JavaScript）。
+             官方依赖组合为 polyglot + js（type=pom），版本统一由本属性管理（GFTC 许可）。
+             规格初稿写作 js-language，实为官方 pom 型 artifact 「js」，已修正。
+             版本 24.2.x：项目为 JDK 21，而 25.x 的优化运行时常量要求 JDK 25+（否则回退解释器模式，性能差）。 -->
+        <graalvm.polyglot.version>24.2.2</graalvm.polyglot.version>
+    </properties>
+
+    <!-- 依赖版本统一声明：Spring Boot 版本由 parent 继承，此处仅管理 Spring AI BOM 与内部模块 -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Spring AI 依赖管理 BOM -->
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- 内部模块 -->
+            <dependency>
+                <groupId>com.yuemo.ai</groupId>
+                <artifactId>yuemo-chat-domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.yuemo.ai</groupId>
+                <artifactId>yuemo-chat-application</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.yuemo.ai</groupId>
+                <artifactId>yuemo-chat-infrastructure</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.yuemo.ai</groupId>
+                <artifactId>yuemo-chat-interface</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.yuemo.ai</groupId>
+                <artifactId>yuemo-chat-laboratory</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!-- Apache PDFBox：PDF 文件读取（Read 工具的 pages 参数支持，版本统一管理） -->
+            <dependency>
+                <groupId>org.apache.pdfbox</groupId>
+                <artifactId>pdfbox</artifactId>
+                <version>${pdfbox.version}</version>
+            </dependency>
+
+            <!-- Jsoup：HTML 解析与正文抽取（WebFetch 工具的 HTML→Markdown 转换，版本统一管理） -->
+            <dependency>
+                <groupId>org.jsoup</groupId>
+                <artifactId>jsoup</artifactId>
+                <version>${jsoup.version}</version>
+            </dependency>
+
+            <!-- OkHttp：HTTP 客户端（WebSearch/WebFetch 工具调用外部 HTTP API，显式声明版本避免间接依赖飘移） -->
+            <dependency>
+                <groupId>com.squareup.okhttp3</groupId>
+                <artifactId>okhttp</artifactId>
+                <version>${okhttp.version}</version>
+            </dependency>
+
+            <!-- OkHttp MockWebServer：HTTP 单元测试 mock 服务器（与 okhttp 同版本对齐，test scope 使用） -->
+            <dependency>
+                <groupId>com.squareup.okhttp3</groupId>
+                <artifactId>mockwebserver</artifactId>
+                <version>${okhttp.version}</version>
+            </dependency>
+
+            <!-- OkHttp Logging Interceptor：DashScope 音频 WebSocket 调试日志（与 okhttp 同版本对齐） -->
+            <dependency>
+                <groupId>com.squareup.okhttp3</groupId>
+                <artifactId>logging-interceptor</artifactId>
+                <version>${okhttp.version}</version>
+            </dependency>
+
+            <!-- Guava：Striped<Lock> 按文件路径分桶锁（FileOperationLock 用，版本统一管理） -->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
+            </dependency>
+
+            <!-- Spring Retry：DashScope 音频模型 RetryTemplate 重试支持 -->
+            <dependency>
+                <groupId>org.springframework.retry</groupId>
+                <artifactId>spring-retry</artifactId>
+                <version>2.0.11</version>
+            </dependency>
+
+            <!-- docker-java：沙箱执行核心（创建/管理 Linux 容器，版本统一管理）。
+                 ponytail: docker-java-core 内部硬编码依赖 com.fasterxml.jackson.core:jackson-databind(2.x)，
+                 与项目统一使用的 tools.jackson 3.x 是两套独立库（包路径不同、互不干扰），
+                 由 docker-java 自己管理版本，无法排除（排除会导致沙箱运行时 NoClassDefFoundError）。 -->
+            <dependency>
+                <groupId>com.github.docker-java</groupId>
+                <artifactId>docker-java-core</artifactId>
+                <version>${docker-java.version}</version>
+            </dependency>
+            <!-- docker-java API 模型（core 传递引入，此处显式声明保证版本统一） -->
+            <dependency>
+                <groupId>com.github.docker-java</groupId>
+                <artifactId>docker-java-api</artifactId>
+                <version>${docker-java.version}</version>
+            </dependency>
+            <!-- docker-java transport：Apache HttpClient 5（不引入 okhttp，避免与项目 okhttp 4.12.0 冲突） -->
+            <dependency>
+                <groupId>com.github.docker-java</groupId>
+                <artifactId>docker-java-transport-httpclient5</artifactId>
+                <version>${docker-java.version}</version>
+            </dependency>
+
+            <!-- MinIO Java SDK：图片上传到自建 MinIO（S3 兼容对象存储，版本统一管理） -->
+            <dependency>
+                <groupId>io.minio</groupId>
+                <artifactId>minio</artifactId>
+                <version>${minio.version}</version>
+            </dependency>
+
+            <!-- 飞书开放平台官方 Java SDK：真实接入飞书（版本统一管理）。
+                 SDK 内嵌 okhttp（relocate 到 com.lark.oapi.okhttp 包）与 gson，需注意 Guava 由本 project
+                 ${guava.version} 统一收敛版本，避免传递依赖版本飘移。 -->
+            <dependency>
+                <groupId>com.larksuite.oapi</groupId>
+                <artifactId>oapi-sdk</artifactId>
+                <version>${larksuite-oapi.version}</version>
+            </dependency>
+
+            <!-- java-diff-utils：行级文本 diff（FileChangeDiff 计算文件变更 hunks） -->
+            <dependency>
+                <groupId>io.github.java-diff-utils</groupId>
+                <artifactId>java-diff-utils</artifactId>
+                <version>${java-diff-utils.version}</version>
+            </dependency>
+
+            <!-- GraalJS：polyglot API + js 语言（type=pom）。Workflow 脚本执行引擎依赖。 -->
+            <dependency>
+                <groupId>org.graalvm.polyglot</groupId>
+                <artifactId>polyglot</artifactId>
+                <version>${graalvm.polyglot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.graalvm.polyglot</groupId>
+                <artifactId>js</artifactId>
+                <version>${graalvm.polyglot.version}</version>
+                <type>pom</type>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- 构建插件：spring-javaformat 负责格式校验 + import 排序，spotless 负责清理未使用 import -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>io.spring.javaformat</groupId>
+                <artifactId>spring-javaformat-maven-plugin</artifactId>
+                <version>${spring-javaformat.version}</version>
+                <executions>
+                    <execution>
+                        <id>validate-java-format</id>
+                        <goals>
+                            <goal>validate</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless.version}</version>
+                <configuration>
+                    <java>
+                        <!-- 仅删除未使用 import，不碰格式与排序（格式与排序交给 spring-javaformat） -->
+                        <removeUnusedImports/>
+                    </java>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>spotless-check</id>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

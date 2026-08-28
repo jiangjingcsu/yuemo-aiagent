@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "plan": {
+      "type": "string",
+      "description": "计划内容（完整的 markdown 计划文本），包含目标、现状分析、方案设计、改动文件清单、执行步骤、风险与边界等结构化内容。"
+    },
+    "planFile": {
+      "type": "string",
+      "description": "可选，计划文件名（如 20260715-add-login.md）。如不指定则系统自动生成文件名。传入时只取文件名部分组合到 plans 目录下，防路径遍历。"
+    }
+  },
+  "required": ["plan"]
+}

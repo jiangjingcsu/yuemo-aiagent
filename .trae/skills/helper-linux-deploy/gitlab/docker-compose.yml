@@ -1,0 +1,26 @@
+services:
+  gitlab:
+    image: gitlab/gitlab-ce:18.9.2-ce.0
+    container_name: gitlab
+    restart: always
+    hostname: gitlab
+    ports:
+      - "8929:8929"
+      - "2424:22"
+    environment:
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'http://${SERVER_IP}:8929'
+        gitlab_rails['gitlab_shell_ssh_port'] = 2424
+        gitlab_rails['initial_root_password'] = '${GITLAB_ROOT_PASSWORD}'
+        gitlab_rails['time_zone'] = 'Asia/Shanghai'
+        prometheus_monitoring['enable'] = false
+    volumes:
+      - ./config:/etc/gitlab
+      - ./data:/var/opt/gitlab
+      - ./logs:/var/log/gitlab
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    external: true

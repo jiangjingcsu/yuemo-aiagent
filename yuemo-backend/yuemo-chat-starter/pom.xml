@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 启动模块：聚合所有模块，Spring Boot 启动入口 -->
+    <parent>
+        <groupId>com.yuemo.ai</groupId>
+        <artifactId>yuemo-chat</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>yuemo-chat-starter</artifactId>
+    <name>yuemo-chat-starter</name>
+    <description>启动模块：Spring Boot 启动类、配置文件，聚合所有模块</description>
+
+    <dependencies>
+        <!-- 聚合所有内部模块 -->
+        <dependency>
+            <groupId>com.yuemo.ai</groupId>
+            <artifactId>yuemo-chat-domain</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.yuemo.ai</groupId>
+            <artifactId>yuemo-chat-application</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.yuemo.ai</groupId>
+            <artifactId>yuemo-chat-infrastructure</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.yuemo.ai</groupId>
+            <artifactId>yuemo-chat-interface</artifactId>
+        </dependency>
+
+        <!-- Spring Boot 自动配置支持 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- Spring AI MCP Server (WebFlux)：反向暴露模式，把内置工具暴露成 MCP server 供外部 MCP 客户端调用。
+             由 spring-ai-bom 管理版本（与 spring-ai-starter-mcp-client-webflux 同版本）。
+             通过 yuemo.mcp.server.enabled=true 开启（联动 spring.ai.mcp.server.enabled）。
+             官方 auto-config 默认 enabled=true，application.yml 中显式设为 ${yuemo.mcp.server.enabled:false}
+             保持默认关闭，避免与消费侧 MCP client 共存时意外启动 server。 -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-mcp-server-webflux</artifactId>
+        </dependency>
+
+        <!-- Lombok（编译期注解处理器，用于 @Slf4j 日志） -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- 注：Spring AI 的 OpenAI/Ollama 核心库由 yuemo-chat-infrastructure 模块直接依赖
+             （spring-ai-openai、spring-ai-ollama），此处不再引入 starter-model-*
+             以避免触发 Spring AI 的自动配置（强制要求 spring.ai.openai.api-key 等配置）。
+             ChatModel 由 ChatModelRegistry 根据 ~/.yuemoagent/settings.json 预构建。 -->
+
+        <!-- 测试依赖：JUnit 5 + AssertJ（Spring Boot parent 已管理版本） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Spring Boot 打包插件 -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.yuemo.ai.chat.ChatApplication</mainClass>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

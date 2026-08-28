@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "delaySeconds": {
+      "description": "距下次唤醒的秒数。运行时会截断到 [60, 3600] 区间。当 `stop` 为 true 时可省略。",
+      "type": "number"
+    },
+    "prompt": {
+      "description": "唤醒时要触发的 /loop 输入。每轮原样传入相同的 /loop 输入，让下次触发能重新进入 skill 并继续循环。对于自主 /loop（无用户 prompt），改为传入字面哨兵值 `<<autonomous-loop-dynamic>>`（动态节奏变体，不是 CronCreate 模式的 `<<autonomous-loop>>`）。当 `stop` 为 true 时可省略。",
+      "type": "string"
+    },
+    "reason": {
+      "description": "用一句话解释所选延迟的理由。会进入遥测并展示给用户。请写得具体。当 `stop` 为 true 时可省略。",
+      "type": "string"
+    },
+    "stop": {
+      "description": "设为 true 时立即结束动态循环，不再调度下次唤醒。为 true 时其他字段全部忽略，且不会再触发唤醒。",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "findings": {
+      "description": "已验证的发现列表，最严重的优先；若均未通过验证则为空",
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "description": "发现所在的文件路径（相对于仓库根目录）",
+            "type": "string"
+          },
+          "summary": {
+            "description": "对该缺陷的一句话陈述",
+            "type": "string"
+          },
+          "failure_scenario": {
+            "description": "具体的输入/状态 → 错误输出/崩溃场景",
+            "type": "string"
+          },
+          "category": {
+            "description": "发现类型的短 kebab-case 标识，如 \"correctness\"、\"simplification\"、\"efficiency\"、\"test-coverage\"",
+            "type": "string",
+            "maxLength": 40
+          },
+          "line": {
+            "description": "发现锚定的行号（1-based）",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "outcome": {
+            "description": "仅在应用修复后重新上报时设置：该发现的处理结果",
+            "type": "string",
+            "enum": ["fixed", "skipped", "no_change_needed"]
+          },
+          "verdict": {
+            "description": "在执行了验证轮次时设置；仅内联审查时缺失",
+            "type": "string",
+            "enum": ["confirmed", "suspicious", "refuted"]
+          }
+        },
+        "required": ["file", "summary", "failure_scenario"]
+      }
+    },
+    "level": {
+      "description": "本次审查的努力级别",
+      "type": "string",
+      "enum": ["critical", "high", "medium", "low"]
+    }
+  },
+  "required": ["findings"]
+}

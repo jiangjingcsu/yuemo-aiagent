@@ -1,0 +1,61 @@
+# ============================================================
+# Git 属性规范：统一换行符（LF）
+# ------------------------------------------------------------
+# 目的：
+#   1. 所有文本文件在仓库与工作区统一使用 LF 换行，消除
+#      Windows(CRLF) 与 Mac/Linux(LF) 的跨平台差异；
+#   2. 消除 Git 提交时的换行符警告与「假 diff / 整文件变更」；
+#   3. 二进制文件显式标记，禁止 Git 对其做任何换行转换。
+# ============================================================
+
+# 默认规则：文本文件按 LF 处理（text=auto 自动识别文本/二进制，eol=lf 强制 LF）
+* text=auto eol=lf
+
+# ---- Java / Maven 后端 ----
+*.java        text eol=lf
+*.xml         text eol=lf
+*.yml         text eol=lf
+*.yaml        text eol=lf
+*.properties  text eol=lf
+*.json        text eol=lf
+
+# ---- 前端（Vue / TypeScript / JavaScript）----
+*.vue         text eol=lf
+*.ts          text eol=lf
+*.tsx         text eol=lf
+*.js          text eol=lf
+*.jsx         text eol=lf
+*.css         text eol=lf
+*.scss        text eol=lf
+*.html        text eol=lf
+
+# ---- 文档 / 脚本 ----
+*.md          text eol=lf
+*.sh          text eol=lf
+
+# ---- Windows 批处理：保持 CRLF，避免解释器解析歧义 ----
+*.bat         text eol=crlf
+*.cmd         text eol=crlf
+
+# ---- 二进制文件：禁止任何换行转换 ----
+*.png         binary
+*.jpg         binary
+*.jpeg        binary
+*.gif         binary
+*.webp        binary
+*.ico         binary
+*.woff        binary
+*.woff2       binary
+*.ttf         binary
+*.eot         binary
+*.zip         binary
+*.tar         binary
+*.gz          binary
+*.jar         binary
+*.war         binary
+*.class       binary
+*.exe         binary
+*.dll         binary
+*.so          binary
+*.dylib       binary
+*.pdf         binary

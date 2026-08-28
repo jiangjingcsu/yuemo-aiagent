@@ -1,0 +1,23 @@
+services:
+  mysql:
+    image: mysql:8.0.46
+    container_name: mysql
+    restart: always
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: Asia/Shanghai
+    volumes:
+      - ./conf/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
+      - ./data:/var/lib/mysql
+      - ./logs:/var/log/mysql
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    external: true

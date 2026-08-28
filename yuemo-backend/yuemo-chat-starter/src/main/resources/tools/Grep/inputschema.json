@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "pattern": {
+      "type": "string",
+      "description": "要搜索的正则表达式模式"
+    },
+    "path": {
+      "type": "string",
+      "description": "要搜索的文件或目录路径（默认为 cwd）"
+    },
+    "glob": {
+      "type": "string",
+      "description": "用于过滤文件的 glob 模式（如 \"*.java\"、\"*.{ts,tsx}\"）"
+    },
+    "type": {
+      "type": "string",
+      "description": "要搜索的文件类型（如 \"java\"、\"py\"、\"js\"）。等价于 rg --type。"
+    },
+    "output_mode": {
+      "type": "string",
+      "description": "输出模式：\"content\"（匹配行）、\"files_with_matches\"（默认，仅文件列表）、\"count\"（每文件匹配数）",
+      "enum": ["content", "files_with_matches", "count"],
+      "default": "files_with_matches"
+    },
+    "-A": {
+      "type": "integer",
+      "description": "每个匹配后显示的行数（仅 content 模式）",
+      "default": 0
+    },
+    "-B": {
+      "type": "integer",
+      "description": "每个匹配前显示的行数（仅 content 模式）",
+      "default": 0
+    },
+    "-C": {
+      "type": "integer",
+      "description": "context 的别名。",
+      "default": 0
+    },
+    "-i": {
+      "type": "boolean",
+      "description": "是否大小写不敏感匹配",
+      "default": false
+    },
+    "-n": {
+      "type": "boolean",
+      "description": "输出中显示行号（仅 content 模式，默认 true）",
+      "default": true
+    },
+    "-o": {
+      "type": "boolean",
+      "description": "仅输出行的匹配部分（仅 content 模式）",
+      "default": false
+    },
+    "context": {
+      "type": "integer",
+      "description": "每个匹配前后显示的行数（等价于 rg -C）。需要 output_mode: \"content\"，否则忽略。",
+      "default": 0
+    },
+    "head_limit": {
+      "type": "integer",
+      "description": "返回结果的最大数量（默认 250，0 = 不限）",
+      "default": 250
+    },
+    "multiline": {
+      "type": "boolean",
+      "description": "启用多行模式（. 匹配换行符，模式可跨行）",
+      "default": false
+    },
+    "offset": {
+      "type": "integer",
+      "description": "跳过前 N 个结果（用于分页）",
+      "default": 0
+    }
+  },
+  "required": ["pattern"]
+}

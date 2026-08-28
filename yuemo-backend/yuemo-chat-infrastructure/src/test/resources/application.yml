@@ -1,0 +1,161 @@
+# Playwright MCP 集成测试用最小配置
+# 仅提供 BusinessConfigHolder.init() 强制校验所需的 yuemo 五段（chat/tools/mcp/agents/memory）
+# 不引入 spring.main.web-application-type / spring.autoconfigure.exclude，避免对 WebFlux 类路径要求
+yuemo:
+  chat:
+    ask:
+      timeout-seconds: 600
+    compaction:
+      tail-turns: 2
+      preserve-recent-tokens:
+      warning-threshold-pct: 0.70
+      auto-compact-threshold-pct: 0.85
+      hard-limit-threshold-pct: 0.95
+      reserved-tokens: 20000
+      microcompact-keep-recent: 5
+      microcompact-tool-whitelist: []
+      prune-enabled: true
+      prune-protect-tokens: 40000
+      prune-minimum-tokens: 20000
+      per-turn-budget-tokens: 20000
+      budget-preview-chars: 2000
+      summary-tool-output-max-chars: 2000
+      session-inactive-archive-days: 30
+      session-inactive-delete-days: 180
+    llm-http:
+      call-timeout-seconds: 900
+      chunk-timeout-seconds: 300
+    retry:
+      max-attempts: 3
+      backoff-initial-ms: 1000
+      backoff-max-ms: 30000
+    turn:
+      default-limit: 20
+      max-limit: 50
+    todo:
+      max-items: 20
+    sse:
+      heartbeat-interval-seconds: 30
+    prompt:
+      git-root-max-depth: 10
+      bash-detect-timeout-ms: 2000
+    compatibility:
+      trae: false
+      claude-code: false
+      codex: false
+    content-sensing:
+      dynamic: false
+    hidden-tools:
+      mode: all
+    permission-mode: default
+    debug:
+      llmHttpEnabled: false
+      llmHttpRequestEnabled: true
+      llmHttpResponseEnabled: true
+  agents:
+    default-max-steps: 50
+  tools:
+    bash:
+      default-timeout: 120000
+      max-timeout: 600000
+      max-output-bytes: 1048576
+      powershell:
+        max-command-length: 1000000
+        detect-timeout-ms: 3000
+    sandbox:
+      enabled: false
+      image: ubuntu:22.04
+      workspace-root: /workspace
+    read:
+      max-lines: 2000
+      output-ratio: 0.8
+      pdf:
+        max-pages: 20
+        max-size-bytes: 52428800
+    subagent:
+      timeout-minutes: 10
+      max-depth: 1
+      description-log-max-length: 50
+    common:
+      max-output-length: 50000
+    file-edit:
+      max-file-size-bytes: 5242880
+    file-write:
+      max-size: 10000000
+      structured-content-limit: 1048576
+      structured-content-line-limit: 1000
+    workflow:
+      max-script-length: 524288
+    web:
+      search:
+        timeout-ms: 15000
+        default-count: 8
+        connect-timeout-cap-ms: 10000
+        provider: anysearch
+        bocha:
+          base-url: https://api.bochaai.com/v1/web-search
+        anysearch:
+          base-url: https://api.anysearch.com/v1/search
+        searxng:
+          base-url:
+        health:
+          interval-ms: 60000
+        serp-engines: []
+        mega:
+          engines: baidu,bing,sogou,so360
+          per-engine-count: 10
+          aggregate-timeout-seconds: 30
+        anti-crawl:
+          delay-min-ms: 500
+          delay-max-ms: 2000
+      fetch:
+        timeout-ms: 30000
+        max-bytes: 5242880
+        connect-timeout-cap-ms: 10000
+        ssrf-blocked-hosts:
+          - localhost
+          - 127.0.0.1
+        filter:
+          default-strategy: none
+          pruning:
+            threshold: 0.48
+            threshold-type: fixed
+            min-word-threshold: 0
+          bm25:
+            threshold: 1.0
+            top-k: 10
+          max-fit-chars: 20000
+    skill:
+      timeout-seconds: 30
+      max-name-length: 64
+      max-description-length: 1024
+      file-limit: 10
+      sample-depth: 3
+    report:
+      max-findings: 32
+  mcp:
+    enabled: true
+    # 请求超时（ms）：对无浏览器实例的 playwright server，browser_* 工具调用会永久挂起至请求超时所以
+    # 无法用"调大超时"等待到结果；McpPlaywright 场景3 已改为"未收到 ToolSuccess 即跳过"。此值只决定
+    # 无浏览器机器多久判定一次跳过（30s 足够探测，有浏览器机器 browser_snapshot 秒级返回不受影响）。
+    default-timeout-ms: 30000
+    default-init-timeout-ms: 20000
+    oauth:
+      state-ttl-minutes: 10
+      http:
+        connect-timeout-seconds: 15
+        read-timeout-seconds: 30
+  memory:
+    enabled: false
+    store-path: ${user.home}/.yuemoagent/memory
+    max-extract-length: 500
+    lifecycle:
+      archive-score-below: 0.2
+      archive-after-days: 30
+      purge-deleted-after-days: 14
+      min-importance: 0.9
+
+logging:
+  level:
+    com.yuemo.ai.chat: INFO
+    com.yuemo.ai.chat.infrastructure.ai.mcp: DEBUG

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "可选的输入值，原样暴露给脚本作为全局变量 `args`。数组和对象请直接传 JSON 值，不要传 JSON 编码后的字符串——字符串化的列表会破坏脚本中的 `args.filter`/`args.map`。用于参数化的命名工作流（如某个研究问题）。"
+    },
+    "description": {
+      "description": "已忽略——工作流描述请在脚本的 `meta` 块中设置。",
+      "type": "string"
+    },
+    "maxConcurrency": {
+      "description": "并发槽数（1..16，默认 3）。仅当需要将并发设为 3 之外的值时才设置：非默认并发需先经 AskUserQuestion 与用户确认（推荐给 3/6/9 档位并标注 3 为 Recommended）；用户已在本次会话明确指定并发数时可直接采用，不必再次询问。",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+    },
+    "name": {
+      "description": "预定义工作流的名称（内置或来自 .yuemoagent/workflows/）。会解析为一个自包含脚本。",
+      "type": "string"
+    },
+    "resumeFromRunId": {
+      "description": "要从中恢复的先前 Workflow 调用运行 ID。已完成的 agent() 调用若 (prompt, opts) 未变会立即返回缓存结果；只有被编辑或新增的调用才会重新运行。仅限同一会话内。恢复前请先用 TaskStop 停止先前运行。",
+      "pattern": "^wf_[a-z0-9-]{6,}$",
+      "type": "string"
+    },
+    "script": {
+      "description": "自包含的工作流脚本。必须以 `export const meta = { name, description, phases }` 开头（纯字面量，不含计算值），随后是使用 agent()/parallel()/pipeline()/phase() 的脚本正文。",
+      "maxLength": 524288,
+      "type": "string"
+    },
+    "scriptPath": {
+      "description": "磁盘上的工作流脚本文件路径。每次 Workflow 调用都会把脚本持久化到会话目录下，并在工具结果中返回该路径。迭代时请用 Write/Edit 编辑该文件，并以相同的 `scriptPath` 再次调用 Workflow，而不是重新发送完整脚本。优先级高于 `script` 和 `name`。",
+      "type": "string"
+    },
+    "title": {
+      "description": "已忽略——工作流标题请在脚本的 `meta` 块中设置。",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}

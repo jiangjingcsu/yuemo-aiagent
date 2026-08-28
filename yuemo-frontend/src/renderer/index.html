@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      CSP 策略：
+      - default-src 'self'：默认仅允许同源资源
+      - script-src 'unsafe-inline' 'unsafe-eval'：Vite dev 模式需要（生产构建后可移除 'unsafe-eval'）
+      - connect-src：允许任意本地端口（用户可在设置中改后端端口，硬编码会拒绝连接）
+        ponytail: 用 http://127.0.0.1:* 和 http://localhost:* 通配本地端口，天花板是任意本地服务都能被连接，
+        但桌面端场景下风险可控。未来可改为运行时从主进程注入 CSP header，按 settings.backendUrl 精确放行。
+        ws:// wss:// 放行本地端口：ASR 双向流式语音识别走 WebSocket（/api/asr/stream），
+        不放行则 CSP 直接拦截 WebSocket 连接，导致语音链路回退到批式。
+      - img-src：放行 https: http:——AI Agent 需显示浏览网络抓取的任意网站图片，来源域名不可枚举，
+        无法用白名单维护，故放开图片协议层。图片资源不执行脚本，放行协议层风险面有限
+        （仅涉及隐私追踪类加载，单机桌面工具可接受）。
+        'self' data: blob: 保留本地资源与 AI 转码图（blob: 用于 InputBar 附件缩略图，data: 用于 Base64 图）。
+        若后续出现"图片站点禁止外链/需鉴权/需缓存/需防 SSRF"诉求，再升级为后端同源图片代理（'self'）。
+      - media-src：'self' blob:——TTS 播放器改用 <audio> 元素播放 blob URL（一句一播，启用浏览器 AEC
+        消除自身回音）。media-src 未声明时默认回落 default-src 'self'，不含 blob:，会拦截 <audio src="blob:...">。
+        放行 blob: 仅允许本地合成的音频 blob，不引入远程媒体加载风险。
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* wss://127.0.0.1:* wss://localhost:*; img-src 'self' data: blob: https: http:; media-src 'self' blob:;" />
+    <title>Yuemo AI Agent</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

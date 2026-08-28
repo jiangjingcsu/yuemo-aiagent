@@ -1,0 +1,15 @@
+cluster.name: yuemo-cluster
+node.name: node-1
+node.roles: [master, data]
+
+network.host: 0.0.0.0
+http.port: 9200
+http.cors.enabled: true
+http.cors.allow-origin: "*"
+http.cors.allow-methods: HEAD, GET, POST, PUT, DELETE, OPTIONS
+http.cors.allow-headers: "*"
+
+indices.memory.index_buffer_size: 20%
+
+search.max_buckets: 100000
+action.auto_create_index: true

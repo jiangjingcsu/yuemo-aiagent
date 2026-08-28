@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 接口层：REST + SSE 控制器，仅依赖 application 层 -->
+    <parent>
+        <groupId>com.yuemo.ai</groupId>
+        <artifactId>yuemo-chat</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>yuemo-chat-interface</artifactId>
+    <name>yuemo-chat-interface</name>
+    <description>接口层：REST 控制器、SSE 流式响应、DTO、全局异常处理（仅依赖 application）</description>
+
+    <dependencies>
+        <!-- 依赖应用层（调用应用服务，不依赖 infrastructure） -->
+        <dependency>
+            <groupId>com.yuemo.ai</groupId>
+            <artifactId>yuemo-chat-application</artifactId>
+        </dependency>
+
+        <!-- Spring Boot WebFlux（REST + Flux 响应式流式支持） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+        </dependency>
+
+        <!-- Spring Boot Validation（参数校验） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- AspectJ Weaver（@Aspect 切面运行时支持；Spring Boot 4.x 已移除 spring-boot-starter-aop，直接依赖 aspectjweaver，版本由 BOM 管理。spring-aop 经 spring-context 传递引入，AopAutoConfiguration 检测到 aspectjweaver 后自动启用 @EnableAspectJAutoProxy） -->
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+        </dependency>
+
+        <!-- Jackson 3.x（DTO 序列化，Spring Boot 已管理版本） -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
+        <!-- Lombok（编译期注解处理器，用于 @Slf4j 日志） -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- 测试依赖：Spring Boot 4.x 模块化后，WebFlux 测试支持独立为 spring-boot-starter-webflux-test -->
+        <!-- 该 starter 传递包含 spring-boot-starter-test（JUnit 5 + Mockito + AssertJ + reactor-test） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+</project>

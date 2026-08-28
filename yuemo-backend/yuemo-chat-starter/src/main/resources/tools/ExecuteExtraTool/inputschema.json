@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "tool_name": {
+      "type": "string",
+      "description": "要执行的目标工具名（如 \"mcp__slack__send_message\"）。"
+    },
+    "params": {
+      "type": "object",
+      "description": "要传给目标工具的参数对象（键值对，与目标工具的输入 schema 一致）。可为空对象。"
+    }
+  },
+  "required": ["tool_name"]
+}

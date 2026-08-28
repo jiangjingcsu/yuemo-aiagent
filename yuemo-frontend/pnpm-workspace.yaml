@@ -1,0 +1,7 @@
+# pnpm 11 的构建脚本白名单：allowBuilds 为 map（包名 -> true/false）。
+# 仅允许这些包执行 install/postinstall 脚本，其余一律禁止（供应链安全）
+allowBuilds:
+  electron: true
+  esbuild: true
+  protobufjs: true
+  vue-demi: true

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "查询文本，描述要查找的记忆内容"
+    },
+    "maxResults": {
+      "type": "integer",
+      "description": "最大返回条数（默认 5，范围 1-20）",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "scope": {
+      "type": "string",
+      "description": "检索范围：memory=语义记忆库（默认），session=当前会话历史原文检索",
+      "enum": ["memory", "session"]
+    }
+  },
+  "required": ["query"]
+}

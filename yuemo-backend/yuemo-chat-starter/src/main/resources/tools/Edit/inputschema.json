@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "file_path": {
+      "type": "string",
+      "description": "要修改的文件路径（绝对路径或相对 cwd 的路径，必须位于工作区主目录内）"
+    },
+    "old_string": {
+      "type": "string",
+      "description": "要被替换的精确文本。不能为空；创建新文件请使用 Write 工具。必须完全匹配，包括空白和缩进。"
+    },
+    "new_string": {
+      "type": "string",
+      "description": "替换后的新文本（必须与 old_string 不同）。行尾会自动规范化为文件原生风格。"
+    },
+    "replace_all": {
+      "type": "boolean",
+      "description": "是否替换所有匹配项（默认 false，要求 old_string 唯一）",
+      "default": false
+    }
+  },
+  "required": ["file_path", "old_string", "new_string"]
+}

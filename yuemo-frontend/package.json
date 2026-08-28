@@ -1,0 +1,47 @@
+{
+  "name": "yuemo-frontend",
+  "version": "0.1.0",
+  "description": "Yuemo AI Coding Agent 桌面前端（Electron + Vue3 + TypeScript）",
+  "author": "yuemo",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "dev:safe": "pnpm install --frozen-lockfile && electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json --composite false && vue-tsc --noEmit -p tsconfig.web.json --composite false",
+    "test": "vitest run",
+    "build:win": "electron-vite build && electron-builder --win"
+  },
+  "dependencies": {
+    "@ricky0123/vad-web": "^0.0.30",
+    "@vicons/ionicons5": "^0.12.0",
+    "@vscode/markdown-it-katex": "^1.1.2",
+    "diff": "^9.0.0",
+    "dompurify": "^3.4.12",
+    "highlight.js": "^11.11.1",
+    "katex": "^0.18.1",
+    "markdown-it": "^14.1.0",
+    "markdown-it-task-lists": "^2.1.1",
+    "mermaid": "^11.16.0",
+    "naive-ui": "^2.40.3",
+    "pinia": "^2.3.0",
+    "shiki": "^4.3.1",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.1.2",
+    "@types/node": "^20.17.10",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "electron": "^31.7.6",
+    "electron-builder": "^24.13.3",
+    "electron-vite": "^2.3.0",
+    "happy-dom": "^20.11.2",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^3.2.7",
+    "vue-tsc": "^2.1.10"
+  },
+  "packageManager": "pnpm@11.14.0+sha512.66c1ac4c7d4762d6d7dde44c7f3e5a73591ed0a0806e751d4ed32d4f004f25b2285a906b1fd8a9e3e621df3b4e2858bf88e50e0cf626bedbe977fe434a5caf85"
+}

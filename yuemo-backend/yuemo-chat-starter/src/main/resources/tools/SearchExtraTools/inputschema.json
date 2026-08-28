@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "查询串。格式：select:<name1>,<name2>,... 精确选择（大小写不敏感）；discover:<name1>,<name2>,... 精确命中并返回完整参数 Schema（大小写不敏感）；裸工具名直接命中；关键词模糊搜索（可搭配 +term 必须命中、-term 排除操作符）。如 \"discover:mcp__slack__send_message\" 或 \"+slack -receive\"。"
+    }
+  },
+  "required": ["query"]
+}

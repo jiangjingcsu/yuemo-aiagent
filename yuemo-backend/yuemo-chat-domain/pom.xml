@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 领域层：零框架依赖，仅依赖 JDK + SLF4J 日志门面 -->
+    <parent>
+        <groupId>com.yuemo.ai</groupId>
+        <artifactId>yuemo-chat</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>yuemo-chat-domain</artifactId>
+    <name>yuemo-chat-domain</name>
+    <description>领域层：聚合根、实体、值对象、领域事件、端口接口（纯净，零框架依赖）</description>
+
+    <dependencies>
+        <!-- 仅依赖 SLF4J 日志门面，不引入任何 Spring 依赖 -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+
+        <!-- Jackson 注解（纯注解包，无实现依赖，用于枚举 @JsonValue 序列化）。
+             Jackson 3.x 的 jackson-databind 仍依赖此 2.x 注解包（Jackson 团队故意的兼容设计，
+             详见 jackson-databind 3.x pom 注释 "Annotations remain at Jackson 2.x group id"）。
+             注解 Java 包路径仍为 com.fasterxml.jackson.annotation.*，未迁移到 tools.jackson.annotation.*。 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
+        </dependency>
+
+        <!-- 测试依赖：JUnit 5 + AssertJ + Mockito（test scope，不污染领域层运行时纯净性）。
+             版本由父 pom 的 spring-boot-starter-parent 统一管理，无需指定版本。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+</project>

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "skill": {
+      "type": "string",
+      "description": "可用 skills 列表中的 skill 名称。不要猜测名称。"
+    },
+    "args": {
+      "type": "string",
+      "description": "可选的 skill 参数"
+    }
+  },
+  "required": ["skill"]
+}

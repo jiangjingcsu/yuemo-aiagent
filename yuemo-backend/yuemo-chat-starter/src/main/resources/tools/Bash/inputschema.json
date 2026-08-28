@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "command": {
+      "description": "要执行的命令字符串",
+      "type": "string"
+    },
+    "workdir": {
+      "description": "工作目录。默认为会话 cwd；相对路径从会话 cwd 解析。",
+      "type": "string"
+    },
+    "timeout": {
+      "description": "超时时间（毫秒）。默认 120000，最大不超过 600000。",
+      "type": "integer",
+      "maximum": 600000
+    }
+  },
+  "required": ["command"]
+}

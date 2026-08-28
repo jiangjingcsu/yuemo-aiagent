@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "annotations": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "notes": {
+            "description": "用户在选择时附加的自由文本备注。",
+            "type": "string"
+          },
+          "preview": {
+            "description": "若问题使用了预览，此处为所选选项的预览内容。",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "description": "可选的逐问题用户标注（如预览选择上的备注）。按问题文本为键。",
+      "propertyNames": { "type": "string" },
+      "type": "object"
+    },
+    "answers": {
+      "additionalProperties": { "type": "string" },
+      "description": "由权限组件收集的用户回答",
+      "propertyNames": { "type": "string" },
+      "type": "object"
+    },
+    "metadata": {
+      "additionalProperties": false,
+      "description": "可选的跟踪与分析用元数据。不对用户展示。",
+      "properties": {
+        "source": {
+          "description": "可选的问题来源标识（例如 /remember 命令使用 \"remember\"）。用于分析跟踪。",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "questions": {
+      "description": "向用户提问的问题列表（1-4 个问题）",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "description": "向用户提出的完整问题。应清晰、具体，并以问号结尾。示例：「日期格式化应使用哪个库？」若 multiSelect 为 true，请相应调整措辞，如「希望启用哪些功能？」",
+            "type": "string"
+          },
+          "header": {
+            "description": "显示为标签/标记的极简短标签（最多 12 个字符）。示例：「认证方式」、「库」、「方案」。",
+            "type": "string"
+          },
+          "options": {
+            "description": "本问题的可选项。必须有 2-4 个选项。每个选项应是互斥的独立选择（除非启用了 multiSelect）。不应包含「其他」选项，系统会自动提供。",
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "description": "用户可见并选择的选项显示文本。应简洁（1-5 个词）并清晰描述该选项。",
+                  "type": "string"
+                },
+                "description": {
+                  "description": "对该选项含义或选中后会发生什么的说明。用于提供关于权衡或影响的上下文。",
+                  "type": "string"
+                },
+                "preview": {
+                  "description": "可选的预览内容，当该选项被聚焦时渲染。用于帮助用户比较选项的模型图、代码片段或可视化对比。内容格式见工具描述。",
+                  "type": "string"
+                }
+              },
+              "required": ["label", "description"]
+            }
+          },
+          "multiSelect": {
+            "description": "设为 true 时允许用户选择多个选项而非仅一个。当选项并非互斥时使用。",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": ["question", "header", "options", "multiSelect"]
+      }
+    }
+  },
+  "required": ["questions"]
+}

@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 基础设施层：实现 domain 层端口，仅依赖 domain 层 -->
+    <parent>
+        <groupId>com.yuemo.ai</groupId>
+        <artifactId>yuemo-chat</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>yuemo-chat-infrastructure</artifactId>
+    <name>yuemo-chat-infrastructure</name>
+    <description>基础设施层：AI 网关适配器、jsonl 持久化、配置（仅依赖 domain，实现端口）</description>
+
+    <dependencies>
+        <!-- 仅依赖领域层（实现端口，不依赖 application） -->
+        <dependency>
+            <groupId>com.yuemo.ai</groupId>
+            <artifactId>yuemo-chat-domain</artifactId>
+        </dependency>
+
+        <!-- Spring Boot 自动配置支持 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- Spring Boot Jackson 4.x：提供 JsonMapperBuilderCustomizer 接口与 JacksonAutoConfiguration。
+             infrastructure 模块负责 jsonl 序列化（SessionEventMapper / SessionMetaMapper），
+             需在此模块内自定义 ObjectMapper 全局行为（Instant 时间格式）。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-jackson</artifactId>
+        </dependency>
+
+        <!-- Spring AI 客户端核心（ChatClient 抽象） -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-client-chat</artifactId>
+        </dependency>
+
+        <!-- Spring AI OpenAI 模型（OpenAI 兼容接口） -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-openai</artifactId>
+        </dependency>
+
+        <!-- Spring Retry：DashScope 音频模型重试支持（RetryTemplate） -->
+        <dependency>
+            <groupId>org.springframework.retry</groupId>
+            <artifactId>spring-retry</artifactId>
+        </dependency>
+
+        <!-- Spring AI Ollama 模型（本地模型支持） -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-ollama</artifactId>
+        </dependency>
+
+        <!-- Spring AI MCP 客户端（WebFlux 版）：提供 McpSyncClient / SyncMcpToolCallback /
+             McpToolsChangedEvent + stdio/SSE/StreamableHTTP transport 实现。
+             官方 auto-config 由 application.yml 的 spring.autoconfigure.exclude 关闭，
+             我们自管 McpSyncClient 生命周期（YuemoMcpClientManager）。 -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-mcp-client-webflux</artifactId>
+        </dependency>
+
+        <!-- Jackson 3.x（用于 jsonl 序列化，Spring Boot 已管理版本） -->
+        <!-- JSR-310 日期时间支持已内置于 jackson-databind 3.x，无需单独依赖 jackson-datatype-jsr310 -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
+        <!-- SnakeYAML（用于解析 Agent 配置文件的 YAML frontmatter） -->
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+        </dependency>
+
+        <!-- Lombok（编译期注解处理器，用于 @Slf4j 日志，Spring Boot 父 pom 已管理版本） -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Apache PDFBox：PDF 文件读取（Read 工具的 pages 参数支持，版本由父 pom 管理） -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+        </dependency>
+
+        <!-- OkHttp：HTTP 客户端（WebSearch/WebFetch 工具调用外部 HTTP API；LLM 调用也间接使用，此处显式声明） -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+        </dependency>
+
+        <!-- OkHttp Logging Interceptor：DashScope WebSocket 音频 API 调试日志 -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>logging-interceptor</artifactId>
+        </dependency>
+
+        <!-- Jsoup：HTML 解析与正文抽取（WebFetch 工具的 HTML→Markdown 转换） -->
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+        </dependency>
+
+        <!-- Guava：Striped<Lock> 按文件路径分桶锁（FileOperationLock 用，版本由父 pom 管理） -->
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+        </dependency>
+
+        <!-- docker-java：沙箱执行（Linux 容器隔离工具运行，版本由父 pom 管理） -->
+        <dependency>
+            <groupId>com.github.docker-java</groupId>
+            <artifactId>docker-java-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.docker-java</groupId>
+            <artifactId>docker-java-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.docker-java</groupId>
+            <artifactId>docker-java-transport-httpclient5</artifactId>
+        </dependency>
+
+        <!-- MinIO Java SDK：图片上传到自建 MinIO（S3 兼容对象存储，版本由父 pom 管理） -->
+        <dependency>
+            <groupId>io.minio</groupId>
+            <artifactId>minio</artifactId>
+        </dependency>
+
+        <!-- 飞书开放平台官方 Java SDK：真实接入飞书（长连接事件订阅 + 卡片实体流式回复，版本由父 pom 管理）。
+             infrastructure 层实现 LarkTransport 端口时使用 SDK 建立 wss 长连接、调用 cardkit/im REST API。 -->
+        <dependency>
+            <groupId>com.larksuite.oapi</groupId>
+            <artifactId>oapi-sdk</artifactId>
+        </dependency>
+
+        <!-- java-diff-utils：行级文本 diff（FileChangeDiff 计算文件变更 hunks，版本由父 pom 管理） -->
+        <dependency>
+            <groupId>io.github.java-diff-utils</groupId>
+            <artifactId>java-diff-utils</artifactId>
+        </dependency>
+
+        <!-- Spring AI VectorStore：SimpleVectorStore 提供内存+JSON文件持久化向量存储 -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-vector-store</artifactId>
+        </dependency>
+
+        <!-- Spring AI Chroma 向量存储：数据库存储引擎实现（热切换的第二引擎）；版本由 spring-ai-bom 管理 -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-chroma-store</artifactId>
+        </dependency>
+
+        <!-- Spring AI Milvus 向量存储：数据库存储引擎实现（gRPC 长连接，底层 milvus-sdk-java；
+             版本由 spring-ai-bom 管理 -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-milvus-store</artifactId>
+        </dependency>
+
+        <!-- GraalJS：Workflow 脚本执行引擎（polyglot API + js 语言，版本由父 pom dependencyManagement 管理） -->
+        <dependency>
+            <groupId>org.graalvm.polyglot</groupId>
+            <artifactId>polyglot</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.graalvm.polyglot</groupId>
+            <artifactId>js</artifactId>
+            <type>pom</type>
+        </dependency>
+
+        <!-- 测试依赖：JUnit 5 + AssertJ + Mockito（Spring Boot parent 已管理版本） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- OkHttp MockWebServer：HTTP 单元测试 mock 服务器（版本由父 pom 管理） -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>mockwebserver</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- 显式声明 Lombok 为注解处理器并强制 fork。
+                 Spring Boot 4.1 + JDK 21 在 infrastructure 模块 classpath 较大时，
+                 偶发不识别 classpath 上的 Lombok 注解处理器（application 模块依赖少不受影响），
+                 必须通过 annotationProcessorPaths 显式声明 + fork=true 才能保证 @Slf4j 生效。 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <fork>true</fork>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>1.18.46</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

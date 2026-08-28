@@ -1,0 +1,393 @@
+ # 月魔编程助手配置
+spring:
+  application:
+    name: yuemo-chat
+  # 强制使用 Reactive 栈（WebFlux），避免 classpath 上同时存在 Servlet 栈导致冲突
+  main:
+    web-application-type: reactive
+  # Jackson 配置（Jackson 3.x：日期默认即写为 ISO-8601 字符串而非时间戳，无需显式配置）
+  jackson:
+    default-property-inclusion: non_null
+  # WebFlux 请求体内存上限：默认 256KB，ASR 等场景上传较大音频会触发 413，调高到 10MB。
+  # 注意：SB 3.5+ 已把 spring.codec.* 重命名为 spring.http.codecs.*（旧键废弃不生效）
+  http:
+    codecs:
+      max-in-memory-size: 10MB
+  # 关闭 Spring AI 官方 MCP 自动配置：我们自己管理 McpSyncClient 生命周期（YuemoMcpClientManager），
+  # 避免官方按 spring.ai.mcp.client.* 启动 client 与我们的 manager 双重初始化冲突
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.mcp.client.common.autoconfigure.McpClientAutoConfiguration
+  # Spring AI MCP Server 配置（反向暴露）：与 yuemo.mcp.server.enabled 联动。
+  # 官方 McpServerAutoConfiguration 默认 enabled=true（matchIfMissing=true），
+  # 此处用属性占位符 ${yuemo.mcp.server.enabled:false} 让默认关闭，避免与消费侧 MCP client 共存时
+  # 意外启动 server。yuemo.mcp.server.enabled=true 时此处自动变 true。
+  ai:
+    mcp:
+      server:
+        enabled: ${yuemo.mcp.server.enabled:false}
+        name: yuemo
+        version: 1.0.0
+        # SYNC 类型：McpServerAutoConfiguration 注入 McpSyncServer bean，
+        # 由 ToolCallbackConverterAutoConfiguration 把 List<SyncToolSpecification> 注册到 server。
+        type: SYNC
+        # Streamable HTTP protocol：McpServerStreamableHttpWebFluxAutoConfiguration 暴露 RouterFunction，
+        # 端点路径由 streamable-http.mcp-endpoint 配置（默认 /mcp，此处改为 /api/mcp/server）。
+        protocol: STREAMABLE
+        streamable-http:
+          mcp-endpoint: /api/mcp/server
+
+# 服务器配置
+server:
+  port: 8080
+
+# 日志配置
+logging:
+  level:
+    com.yuemo.ai.chat: DEBUG
+    org.springframework.ai: DEBUG
+
+# 业务配置默认值（settings.json 中的覆盖项优先于本段；BusinessConfigHolder 启动时通过 Binder
+# 读取本段为 ymlDefaults，运行时合并 settings.json 覆盖项得到 current 快照）。
+# 修改本段需重启后端生效；settings.json 业务段修改立即生效（HOLDER 重新合并 + 发布事件）。
+yuemo:
+  chat:
+    debug:
+      llmHttpEnabled: false
+      llmHttpRequestEnabled: true # 总开关开启后是否记录 request body
+      llmHttpResponseEnabled: true # 总开关开启后是否记录 response body
+    ask:
+      timeout-seconds: 600
+    compaction:
+      tail-turns: 2
+      preserve-recent-tokens: # 留空=按 max(2000, min(8000, effectiveWindow*0.25)) 自适应
+      warning-threshold-pct: 0.70
+      auto-compact-threshold-pct: 0.85
+      hard-limit-threshold-pct: 0.95
+      reserved-tokens: 20000
+      microcompact-keep-recent: 5
+      microcompact-tool-whitelist: [Read, Write, Edit, Glob, Grep, Bash, PowerShell, WebSearch, WebFetch]
+      prune-enabled: true
+      prune-protect-tokens: 40000
+      prune-minimum-tokens: 20000
+      per-turn-budget-tokens: 20000
+      budget-preview-chars: 2000
+      summary-tool-output-max-chars: 2000 # 摘要投影中单条工具结果截断长度（对齐 opencode TOOL_OUTPUT_MAX_CHARS）
+      cache-ttl-minutes: 60 # 缓存 TTL 时长（分钟），Layer 1 微压缩的缓存冷热判断阈值（对齐 Claude Code 1h 缓存 TTL）
+      session-inactive-archive-days: 30 # 不活跃会话自动归档天数，0=关闭自动归档（对齐 Claude Code 30 天）
+      session-inactive-delete-days: 180 # 不活跃会话物理删除天数，0=永不删除（两阶段 retention 第二阶段）
+    llm-http:
+      call-timeout-seconds: 900 # LLM 整体调用超时（含连接+读取+写入+推理），覆盖 OkHttp 全部超时项
+      chunk-timeout-seconds: 300 # 给它5分钟的思考时间，有些推理模型返回速度比较慢，需要的时间较长。
+    retry:
+      max-attempts: 3
+      backoff-initial-ms: 1000
+      backoff-max-ms: 30000
+    turn:
+      default-limit: 20
+      max-limit: 50
+    todo:
+      max-items: 20
+    sse:
+      heartbeat-interval-seconds: 30
+    prompt:
+      git-root-max-depth: 10
+      bash-detect-timeout-ms: 2000
+    hidden-tools:
+      mode: all # 工具管理模式全局默认：all=全量 / hidden=隐藏两步中转 / search=搜索动态装载；session 创建时继承，创建后不可变
+    permission-mode: default # 新会话默认权限模式：default=按规则评估 / accept_edits=自动编辑 / plan=计划模式 / bypass_permissions=完全访问
+    compatibility: # 外部工具配置兼容开关（三开关独立控制，可任意组合；默认全关，避免突然注入用户未知的外部文件）
+      trae: false # 开启后读取 .trae/rules/（限深 3）、.trae/agents/、.trae/skills/
+      claude-code: false # 开启后读取 .claude/rules/、.claude/agents/、.claude/skills/、CLAUDE.md
+      codex: false # 开启后读取 AGENTS.md
+    content-sensing: # 内容动态感知（skill/agent/rules/yuemo.md/mcp 磁盘文件变化的请求驱动惰性检测）
+      dynamic: false # 开启后每个 LLM step 前检测磁盘变化并自动 reload + 重拼 ChatContext 提示词；默认关，行为退回仅手动 reload + 配置事件
+  agents:
+    default-max-steps: 50
+  tools:
+    bash:
+      default-timeout: 120000
+      max-timeout: 600000
+      max-output-bytes: 1048576
+      powershell:
+        max-command-length: 1000000
+        detect-timeout-ms: 3000
+    sandbox:
+      enabled: false
+      image: ubuntu:22.04
+      workspace-root: /workspace
+    read:
+      max-lines: 2000
+      # read 单次输出（含行号前缀）占 tools.common.max-output-length 的比例；0.8 为行号与包装预留 20% 余量，
+      # 确保 read 结果（含行号）不超过外置阈值，避免触发"读→再外置"循环
+      output-ratio: 0.8
+      pdf:
+        max-pages: 20
+        max-size-bytes: 52428800
+    subagent:
+      timeout-minutes: 0
+      max-depth: 1
+      description-log-max-length: 50
+    common:
+      max-output-length: 50000
+    file-edit:
+      max-file-size-bytes: 5242880
+    file-write:
+      max-size: 10000000
+      structured-content-limit: 1048576
+      structured-content-line-limit: 1000
+    workflow:
+      max-script-length: 524288
+    web:
+      search:
+        timeout-ms: 15000
+        default-count: 8
+        connect-timeout-cap-ms: 10000
+        provider: anysearch
+        bocha:
+          base-url: https://api.bochaai.com/v1/web-search
+        anysearch:
+          base-url: https://api.anysearch.com/v1/search
+        searxng:
+          base-url: #http://<your-searxng-base-url>:8888/
+        health:
+          interval-ms: 60000
+        # SERP 引擎列表(配置驱动,启动时由 MegaSearchProvider 按 name 构建并缓存 SerpSearchEngine 实例)
+        serp-engines:
+          - name: baidu
+            display-name: 百度
+            base-url: https://www.baidu.com/s
+            query-param: wd
+            extra-params:
+              ie: utf-8
+              f: '8'
+            timeout-ms: 15000
+            selectors:
+              captcha: "div.passMod_dialog-wrapper"
+              result-blocks:
+                - "#content_left div.result.c-container"
+                - "#content_left div.result-op.c-container"
+                - "div.c-container.new-pmd"
+              title: "h3"
+              link: "a[href]"
+              desc-primary: "div.c-abstract"
+              desc-alt:
+                - "[class*='content-right_']"
+                - "[class*='summary-gap_']"
+                - "[class*='text_']"
+              ad-markers:
+                - "[data-tuiguang]"
+                - "[data-click*='tuiguang']"
+                - ".ec-tuiguang"
+                - ".c-icon-bear-p"
+              ad-text-markers:
+                - "广告"
+                - "推广"
+                - "商业推广"
+            canonical-url-attribute: mu
+            extra-block-selectors:
+              - "button.timeout-button"
+          - name: bing
+            display-name: 必应
+            base-url: https://cn.bing.com/search
+            query-param: q
+            extra-params:
+              setlang: zh-CN
+            timeout-ms: 15000
+            selectors:
+              captcha: "div#captcha, div.banUrlCaptcha"
+              result-blocks:
+                - "#b_results li.b_algo"
+                - "#b_results li.b_algoBorder"
+                - "#b_results li.b_algoBeta"
+              title: "h2"
+              link: "a[href]"
+              desc-primary: "div.b_caption p"
+              desc-alt:
+                - "div.b_caption"
+                - "div.b_caption span"
+                - "p.b_lineclamp4"
+              ad-markers:
+                - "li.b_ad"
+                - "li.b_algoBeta"
+                - ".b_adSlug"
+              ad-text-markers:
+                - "广告"
+                - "Ad"
+                - "广告推广"
+                - "Sponsored"
+          - name: sogou
+            display-name: 搜狗
+            base-url: https://www.sogou.com/web
+            query-param: query
+            extra-params:
+              ie: utf-8
+            timeout-ms: 15000
+            selectors:
+              captcha: "div#captcha, div.captcha-box"
+              result-blocks:
+                - "div.results div.vrwrap"
+                - "div.results div.rb"
+              title: "h3.vr-title"
+              link: "a[href]"
+              desc-primary: "div.fz-mid"
+              desc-alt:
+                - "div.text-layout"
+                - "div.str-text-info"
+                - "div.str_time"
+              ad-markers:
+                - "div.biaoqian"
+                - "[class*='ad_']"
+                - ".sponsored"
+              ad-text-markers:
+                - "广告"
+                - "推广"
+                - "Sponsored"
+          - name: so360
+            display-name: 360搜索
+            base-url: https://www.so.com/s
+            query-param: q
+            extra-params:
+              ie: utf-8
+            timeout-ms: 15000
+            selectors:
+              captcha: "div.captcha, #captcha, div.verify-wrap"
+              result-blocks:
+                - "li.res-list"
+              title: "h3.res-title"
+              link: "a[href]"
+              desc-primary: "p.res-desc"
+              desc-alt:
+                - "span.res-list-summary"
+                - "p.g-linkinfo"
+              ad-markers:
+                - "div.g-mohe"
+                - ".res-recommend-tag"
+                - ".res-mediav-right"
+                - "[data-tuiguang]"
+              ad-text-markers:
+                - "广告"
+                - "推广"
+                - "Ad"
+                - "赞助"
+            canonical-url-attribute: data-mdurl
+        mega:
+          engines: baidu,bing,sogou,so360
+          per-engine-count: 10
+          aggregate-timeout-seconds: 30
+        anti-crawl:
+          delay-min-ms: 500
+          delay-max-ms: 2000
+      fetch:
+        timeout-ms: 30000
+        max-bytes: 5242880
+        connect-timeout-cap-ms: 10000
+        ssrf-blocked-hosts: #加了这个ssrf虽然安全，但是harness的能力有所限制，无法处理本地网页。
+          - localhost
+          - 127.0.0.1
+          - 0.0.0.0
+          - metadata.google.internal
+          - 169.254.169.254
+        # WebFetch 内容过滤（入口瘦身，进 LLM 前先过滤；默认 none 不过滤，渐进式启用）
+        filter:
+          default-strategy: none        # LLM 未显式传 filter 时的兜底策略：none/pruning/bm25
+          pruning:
+            threshold: 0.48             # 复合评分阈值（fixed）
+            threshold-type: fixed       # fixed / dynamic
+            min-word-threshold: 0       # 词数低于该值的节点直接删除（0=不启用）
+          bm25:
+            threshold: 1.0              # BM25 相关度阈值
+            top-k: 10                   # 最多保留分块数（防合并后过大）
+          max-fit-chars: 20000          # fit 输出字符上限（超出截断并标记）
+    skill:
+      timeout-seconds: 30
+      max-name-length: 64
+      max-description-length: 1024
+      file-limit: 10
+      sample-depth: 3
+    report:
+      max-findings: 32
+  mcp:
+    enabled: true
+    default-timeout-ms: 30000
+    default-init-timeout-ms: 20000
+    # 反向暴露（MCP Server 模式）：把项目内置工具暴露成 MCP server，供外部 MCP 客户端调用。
+    # 默认关闭——启用时需注意：内置工具的 ToolContext 依赖 cwd/listener/sessionId 等会话状态，
+    # 外部 MCP 客户端调用 tools/call 时这些状态缺失，工具执行会失败并返回 isError=true 的响应。
+    # tools/list 正常工作（仅元数据，无需 ToolContext）。
+    # 启用后联动 spring.ai.mcp.server.enabled（见下方 spring.ai.mcp.server 配置段的 ${...} 占位符）。
+    server:
+      enabled: false
+    oauth:
+      state-ttl-minutes: 10
+      http:
+        connect-timeout-seconds: 15
+        read-timeout-seconds: 30
+  # 记忆模块配置默认值（settings.json 的 memory 段覆盖项优先；embedding 模型已独立到 embeddingModels 段，
+  # store-path 修改需重启生效，lifecycle 阈值与 max-extract-length 修改 PATCH 后即时生效；生命周期任务为
+  # 运行期 fixedDelay 检查，启动即补偿错过的任务，无需 cron）
+  memory:
+    enabled: false
+    # 切换 embedding 模型后是否自动对全部记忆重新向量化（默认开启）。意义：现有记忆向量由旧模型生成，
+    # 切换后若新旧模型向量空间不一致，新旧向量混合检索会降低语义召回质量；开启保证所有记忆同一向量空间。
+    # 关闭时切换模型生效但保留旧向量（后续新记忆用新模型向量化，可能产生混合向量空间）。
+    auto-revectorize-on-model-change: true
+    # 存储范式：document（文档型，无需嵌入模型，存 markdown 文件）| vector（向量化，需嵌入模型）
+    storage-mode: vector
+    # 文档型范式配置（storage-mode: document 时生效）
+    document-store:
+      # 文档格式（markdown/txt/html，默认 markdown）
+      format: markdown
+      store-path: ${user.home}/.yuemoagent/memory-documents
+    # 向量化范式配置（storage-mode: vector 时生效）
+    vector-store:
+      # 底层向量引擎：file（本地 JSON 文件，默认）| chroma | milvus
+      engine: file
+      store-path: ${user.home}/.yuemoagent/memory
+      # 引擎连接参数（按引擎命名空间隔离：engine-params.<engine>.<param>；file 引擎忽略；
+      # 参数键全小写单词，避免 Binder 对 Map key 的宽松绑定歧义）
+      engine-params:
+        chroma:
+          url: http://localhost:8000
+          # token:
+          collection: memory
+        milvus:
+          url: http://localhost:19530
+          # username:
+          # password:
+          collection: memory
+    max-extract-length: 500
+    # 压缩摘要记忆（SESSION_SUMMARY）的内容长度上限（字符，超限截断并附截断标记，防止摘要整段入库撑爆记忆）
+    compaction-summary-max-chars: 800
+    # 单条记忆内容全局长度上限（字符，超限拒绝写入返回明确错误；仅约束注入上下文的 GLOBAL/PROJECT 记忆，
+    # 压缩摘要等 SESSION 类走 compaction-summary-max-chars；对齐 Trae/Claude Code 索引短句的短记忆定位）
+    max-content-length: 100
+    # ACTIVE 记忆条数维持上限：蒸馏收敛后仍超限按「低分 + 久未访问」归档压回（注入上下文 = 该上限，50 条 ≈ 8.5k 字符）
+    max-active-memories: 50
+    lifecycle:
+      archive-score-below: 0.2
+      archive-after-days: 30
+      purge-deleted-after-days: 14
+      min-importance: 0.9
+      # 蒸馏前矛盾取代扫描：对近期新增 ACTIVE 记忆做同命名空间相似对检测，交由
+      # memory-supersede-judge hidden agent 判定取代/共存（取代者携带指针保留审计链）
+      supersede-scan-enabled: true
+      # 相似对进入 LLM 判定的阈值（低于此值视为不相关，不消耗判定调用）
+      supersede-similarity-threshold: 0.85
+
+# 飞书通道接入（经 application/LarkChannelService 编排，实现见 infrastructure/channel/lark）
+# enabled=true 时装配 LarkTransport/LarkBindingStore 端口 Bean 与 LarkChannelService。
+# 说明：此处给出的是关闭态默认值 + 示例占位，实际启用时按其后内容填写 app-id/app-secret。
+lark:
+  enabled: false
+  # 飞书应用（机器人自建应用）凭证，用于建立官方 SDK 长连接与 CardKit 卡片流式回复（infra FeishuTransport）
+  app-id: ""
+  app-secret: ""
+  # 允许触发的白名单（安全边界）：留空表示不限制。
+  # allowed-user-ids 填飞书用户 open_id（形如 ou_xxx），allowed-chat-ids 填群 chat_id（形如 oc_xxx）。
+  allowed-user-ids: ""
+  allowed-chat-ids: ""
+  # 卡片 patch 节流间隔（毫秒），防止飞书频控；低于 50 会被强制提升到 50。
+  patch-throttle-millis: 300
+  # 私聊（P2P）默认项目目录；留空表示不支持私聊，仅群聊在绑定项目后才可触发。
+  default-private-chat-directory: ""

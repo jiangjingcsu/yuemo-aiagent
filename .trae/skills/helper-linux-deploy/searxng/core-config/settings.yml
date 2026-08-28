@@ -1,0 +1,54 @@
+use_default_settings: true
+
+server:
+  # 关闭 limiter，便于内网/API 直接访问；如需启用 bot protection 可改为 true
+  limiter: false
+  # 图标代理功能，内网环境可关闭以减少外部请求
+  image_proxy: true
+  # 隐私级别 0=低 1=中 2=高，内网使用选 0 以获得最大兼容性
+  privacypolicy: 0
+  # 通过环境变量 SEARXNG_SECRET_KEY 注入，避免硬编码
+  secret_key: ${SEARXNG_SECRET_KEY}
+
+search:
+  # 启用 html 和 json 格式输出，json 格式供程序化调用
+  formats:
+    - html
+    - json
+
+# Valkey/Redis 缓存后端，用于 limiter、统计等功能
+redis:
+  url: redis://valkey:6379/0
+
+# 引擎开关：国内服务器部署，禁用不可达引擎，启用可达引擎
+engines:
+  # 国内不可达，禁用
+  - name: google
+    engine: google
+    shortcut: g
+    disabled: true
+  - name: duckduckgo
+    engine: duckduckgo
+    shortcut: ddg
+    disabled: true
+  - name: wikipedia
+    engine: wikipedia
+    shortcut: wp
+    disabled: true
+  - name: startpage
+    engine: startpage
+    shortcut: sp
+    disabled: true
+  - name: brave
+    engine: brave
+    shortcut: br
+    disabled: true
+  # 国内可达，启用
+  - name: bing
+    engine: bing
+    shortcut: b
+    disabled: false
+  - name: baidu
+    engine: baidu
+    shortcut: bd
+    disabled: false

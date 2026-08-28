@@ -1,0 +1,91 @@
+services:
+  # Milvus 元数据存储
+  etcd:
+    container_name: milvus-etcd
+    image: quay.io/coreos/etcd:v3.5.18
+    restart: always
+    environment:
+      - ETCD_AUTO_COMPACTION_MODE=revision
+      - ETCD_AUTO_COMPACTION_RETENTION=1000
+      - ETCD_QUOTA_BACKEND_BYTES=4294967296
+      - ETCD_SNAPSHOT_COUNT=50000
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./data/etcd:/etcd
+    command: etcd -advertise-client-urls=http://etcd:2379 -listen-client-urls http://0.0.0.0:2379 --data-dir /etcd
+    healthcheck:
+      # etcd v3.5.x etcdctl 默认走 v3 API；不能用 CMD-SHELL（镜像无 /bin/sh）
+      test: ["CMD", "etcdctl", "--endpoints=http://localhost:2379", "endpoint", "health"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      - app-network
+
+  # Milvus 对象存储（仅内部访问，不暴露端口以避免与项目 MinIO 冲突）
+  # 镜像版本：RELEASE.2024-12-18T13-15-44Z（Milvus v2.5.x 官方示例配套版本，
+  #         修复了老版本（2024-05-28）与 Milvus 内部 S3 客户端的 API 兼容性问题）
+  # MINIO_REGION 必须与 standalone 一致（us-east-1），否则 S3 签名校验失败
+  minio:
+    container_name: milvus-minio
+    image: minio/minio:RELEASE.2024-12-18T13-15-44Z
+    restart: always
+    environment:
+      MINIO_ROOT_USER: <your-minio-user>
+      MINIO_ROOT_PASSWORD: <your-minio-password>
+      MINIO_REGION: us-east-1
+      TZ: Asia/Shanghai
+    volumes:
+      - ./data/minio:/minio_data
+    command: minio server /minio_data --console-address ":9001"
+    # minio/minio 镜像实际提供 curl（/usr/bin/curl），无 wget，使用 curl 验证健康端点
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    networks:
+      - app-network
+
+  # Milvus 向量数据库主服务
+  # 镜像版本说明：v2.5.4 (Go 1.22.x, gRPC 1.62) 降级以匹配 milvus-sdk-java 2.5.8/2.5.14 (gRPC 1.59.1) 客户端
+  # 降级原因：v2.5.6+ (Go 1.22.7, gRPC 1.65) 与 Java gRPC 1.59 跨 6 小版本，HTTP/2 SETTINGS 协商失败，握手 9.9s 超时
+  # 不使用 v2.5.27 / v2.6.x 原因：gRPC 更高，与 Java 客户端差距更大
+  standalone:
+    container_name: milvus-standalone
+    image: milvusdb/milvus:v2.5.4
+    restart: always
+    command: ["milvus", "run", "standalone"]
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      MINIO_REGION: us-east-1
+      MINIO_ADDRESS: minio:9000
+      # 显式声明 MinIO 凭据（与 milvus-minio 容器一致），避免依赖 Milvus 内部默认值
+      MINIO_ACCESS_KEY_ID: <your-minio-access-key>
+      MINIO_SECRET_ACCESS_KEY: <your-minio-secret-key>
+      ETCD_ENDPOINTS: etcd:2379
+      TZ: Asia/Shanghai
+    volumes:
+      - ./data/milvus:/var/lib/milvus
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 30s
+      start_period: 90s
+      timeout: 20s
+      retries: 3
+    ports:
+      - "19530:19530"
+      - "9091:9091"
+    depends_on:
+      etcd:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    external: true

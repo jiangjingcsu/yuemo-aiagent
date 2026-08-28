@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Logback 日志配置
+    * 控制台 + 文件双输出，文件位于工作目录下的 ./logs/
+    * 文件按天轮转，保留 30 天，总大小上限 10GB
+    * 应用代码细粒度日志级别由 application.yml 的 logging.level 控制
+      （logback-spring.xml 会继承 Spring Boot 解析后的 logging.level 配置）
+-->
+<configuration>
+
+    <!-- 日志文件输出目录：相对路径 ./logs，跟随 JVM 工作目录 -->
+    <property name="LOG_DIR" value="./logs"/>
+
+    <!-- 应用名：从 spring.application.name 读取，默认 yuemo-chat -->
+    <springProperty name="APP_NAME" source="spring.application.name" defaultValue="yuemo-chat"/>
+
+    <!-- 通用日志 pattern：日期 [线程] 级别 logger:行号 - 消息 -->
+    <property name="LOG_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36}:%L - %msg%n"/>
+
+    <!-- 控制台输出：开发期实时查看 -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 文件输出：按日期轮转 -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 当前活跃日志文件 -->
+        <file>${LOG_DIR}/${APP_NAME}.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- 归档文件名：按天轮转 -->
+            <fileNamePattern>${LOG_DIR}/${APP_NAME}-%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!-- 保留 30 天历史 -->
+            <maxHistory>30</maxHistory>
+            <!-- 总大小上限：超出后自动清理最老归档 -->
+            <totalSizeCap>10GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 根日志级别 INFO：框架自身噪声日志走 INFO，应用包由 application.yml 单独调到 DEBUG -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+
+</configuration>

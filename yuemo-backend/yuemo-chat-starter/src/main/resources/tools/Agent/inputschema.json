@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "description": {
+      "type": "string",
+      "description": "任务的简短描述（3-5 个词）"
+    },
+    "prompt": {
+      "type": "string",
+      "description": "要交给 agent 执行的任务描述"
+    },
+    "subagent_type": {
+      "type": "string",
+      "description": "用于本任务的专用 agent 类型。省略时使用通用 agent。"
+    }
+  },
+  "required": ["description", "prompt"]
+}

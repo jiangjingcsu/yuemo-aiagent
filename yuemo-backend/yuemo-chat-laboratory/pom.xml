@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 实验室模块：存放实验性代码，不参与后端运行时执行，也不被 starter 聚合 -->
+    <parent>
+        <groupId>com.yuemo.ai</groupId>
+        <artifactId>yuemo-chat</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>yuemo-chat-laboratory</artifactId>
+    <name>yuemo-chat-laboratory</name>
+    <description>实验室模块：承载暂未启用/待验证的实验代码，不参与后端运行时执行</description>
+
+    <dependencies>
+        <!-- Jackson 3.x（实验代码序列化需要，Spring Boot 已管理版本） -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
+        <!-- 领域层：实验包 DashScopeAudioConfiguration 依赖 TtsSettings / TtsSettingsProvider -->
+        <dependency>
+            <groupId>com.yuemo.ai</groupId>
+            <artifactId>yuemo-chat-domain</artifactId>
+        </dependency>
+
+        <!-- Spring AI 客户端核心：提供 audio.tts / audio.transcription / chat.metadata / model /
+             util.JacksonUtils 等实验包用到的 Spring AI API（含 jspecify） -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-client-chat</artifactId>
+        </dependency>
+
+        <!-- Spring AI Retry：提供 org.springframework.ai.retry.RetryUtils（实验包重试工具） -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-retry</artifactId>
+        </dependency>
+
+        <!-- Spring WebFlux：实验包 WebClient（DashScope 音频 API 客户端）需要，同时传递引入 Reactor -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webflux</artifactId>
+        </dependency>
+
+        <!-- OkHttp：DashScope 音频 WebSocket 客户端（版本由父 pom 管理） -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+        </dependency>
+
+        <!-- OkHttp Logging Interceptor：DashScope WebSocket 音频 API 调试日志 -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>logging-interceptor</artifactId>
+        </dependency>
+
+        <!-- Spring Retry：DashScope 音频模型 RetryTemplate / RetryUtils 重试支持 -->
+        <dependency>
+            <groupId>org.springframework.retry</groupId>
+            <artifactId>spring-retry</artifactId>
+        </dependency>
+
+        <!-- JSpecify：实验包 @Nullable 空安全注解（Spring AI 依赖，但非传递引入，需显式声明） -->
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+        </dependency>
+
+        <!-- Jakarta Annotations：实验包使用 jakarta.annotation.Nullable（需显式声明） -->
+        <dependency>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+        </dependency>
+
+        <!-- Lombok（编译期注解处理器，用于 @Slf4j 日志，Spring Boot 父 pom 已管理版本） -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- 测试依赖：JUnit 5 + AssertJ + Mockito（Spring Boot parent 已管理版本） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- 显式声明 Lombok 为注解处理器并强制 fork，与 infrastructure 模块保持一致 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <fork>true</fork>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>1.18.46</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

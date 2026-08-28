@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "搜索查询词（自然语言或关键词均可）。如「Spring AI 2.0 新特性」「Rust async vs sync 性能对比」。"
+    },
+    "count": {
+      "type": "integer",
+      "description": "返回结果数（可选，默认用配置项 yuemo.tools.web.search.default-count，通常为 8）。只需快速验证信息存在时可设小（如 3）以节省 token。",
+      "minimum": 1,
+      "maximum": 20
+    }
+  },
+  "required": ["query"]
+}

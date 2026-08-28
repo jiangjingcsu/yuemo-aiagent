@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "url": {
+      "type": "string",
+      "description": "要抓取的网页 URL（必须包含 http:// 或 https:// 协议前缀）。"
+    },
+    "format": {
+      "type": "string",
+      "enum": ["markdown", "text", "html"],
+      "description": "输出格式：markdown（默认，推荐 LLM 阅读）、text（纯文本，去除所有标签）、html（原始 HTML，不做任何转换）。默认 markdown。"
+    },
+    "filter": {
+      "type": "string",
+      "enum": ["none", "pruning", "bm25"],
+      "description": "内容过滤策略（可选，默认 none）：pruning=启发式剪枝去噪（导航/广告/推荐位），零 LLM；bm25=按 query 相关性只保留相关段落（适合长文档按主题取内容）。format=html 时忽略。"
+    },
+    "query": {
+      "type": "string",
+      "description": "过滤查询词（可选，仅 filter=bm25 时生效）：描述你关心的主题，BM25 会只保留与之相关的段落；缺失时自动用页面标题/描述兜底。"
+    }
+  },
+  "required": ["url"]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "file_path": {
+      "description": "要读取的文件路径（绝对路径或相对 cwd 的路径，必须位于工作区主目录内）",
+      "type": "string"
+    },
+    "limit": {
+      "description": "读取的行数。仅当文件过大需分段读取时提供。",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+    },
+    "offset": {
+      "description": "起始行号（0-based，offset=0 表示从第 1 行开始）。仅当文件过大需分段读取时提供。",
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "pages": {
+      "description": "PDF 文件的页码范围（如 \"1-5\"、\"3\"、\"10-20\"）。仅适用于 PDF 文件。单次最多 20 页。",
+      "type": "string"
+    }
+  },
+  "required": ["file_path"]
+}
